@@ -1,0 +1,154 @@
+# Baseline OpenVoc-Det Configuration
+# Standard model without any enhancements for fair comparison
+
+model:
+  name: "baseline_openvoc_detector"
+  type: "BaselineOpenVocDetector"
+  
+  # Basic Model Dimensions
+  hidden_dim: 256
+  num_classes: 91  # COCO classes
+  num_queries: 300
+  
+  # Standard Backbone Configuration
+  vision_model: "openai/clip-vit-large-patch14"
+  text_model: "openai/clip-vit-large-patch14"
+  
+  # Simple Architecture (no enhancements)
+  vision_backbone:
+    type: "simple_vit"
+    model_name: "openai/clip-vit-large-patch14"
+    single_scale: true          # Only last layer extraction
+    no_fpn: true               # No Feature Pyramid Network
+    no_deformable: true        # No deformable convolutions
+    
+  text_backbone:
+    type: "simple_text"
+    model_name: "openai/clip-vit-large-patch14"
+    global_only: true          # Global features only
+    no_hierarchy: true         # No hierarchical processing
+    
+  fusion:
+    type: "simple_concatenation"
+    vision_dim: 256
+    text_dim: 256
+    output_dim: 256
+    no_attention: true         # No attention mechanisms
+    no_gating: true           # No gated fusion
+    
+  detection_head:
+    type: "standard_detr"
+    hidden_dim: 256
+    num_classes: 91
+    num_queries: 300
+    num_decoder_layers: 6
+    num_heads: 8
+    fixed_queries: true        # Fixed learnable queries
+    no_uncertainty: true       # No uncertainty estimation
+    no_dynamic_queries: true   # No dynamic query generation
+
+# Basic Training Configuration
+training:
+  # Standard Training Settings
+  batch_size: 4              # T4 conservative
+  learning_rate: 1e-4
+  weight_decay: 1e-4
+  optimizer: "adamw"
+  scheduler: "cosine"
+  max_epochs: 25
+  warmup_epochs: 2
+  
+  # Single Task Only
+  single_task: true
+  task: "detection"          # Detection only, no multi-task
+  
+  # No Advanced Features
+  no_curriculum: true        # No curriculum learning
+  no_progressive: true       # No progressive learning
+  no_uncertainty: true       # No uncertainty training
+  no_multitask: true        # No multi-task learning
+  
+  # Standard Loss
+  loss_type: "standard"
+  class_loss_weight: 1.0
+  bbox_loss_weight: 1.0
+
+# Basic Data Configuration
+data:
+  dataset_name: "coco"
+  data_root: "./data/coco"
+  
+  # Standard Processing
+  image_size: 224
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std: [0.229, 0.224, 0.225]
+  
+  # No Advanced Features
+  no_multiscale: true        # No multi-scale training
+  single_resolution: true    # Fixed 224x224 only
+  
+  # Basic Augmentation Only
+  augmentation:
+    horizontal_flip: 0.5
+    color_jitter:
+      brightness: 0.1
+      contrast: 0.1
+    # No advanced augmentations
+    no_mosaic: true
+    no_mixup: true
+    no_copypaste: true
+    
+  # Chunk Settings for T4 (same as enhanced for fair comparison)
+  chunk_settings:
+    enabled: true
+    max_samples_per_split: 1000    # Same 1000 samples as enhanced
+    val_samples: 200
+    chunk_size: 400               # Same chunk size
+    chunks_per_epoch: 2.5         # ~2-3 chunks per epoch
+
+# Basic Validation
+validation:
+  batch_size: 4
+  eval_interval: 5            # Every 5 epochs
+  max_eval_samples: 100       # Same as enhanced
+  no_uncertainty_eval: true   # No uncertainty evaluation
+  
+# Basic Loss Configuration
+loss:
+  type: "standard_detr"
+  
+  # Simple Loss Weights
+  classification_weight: 1.0
+  bbox_regression_weight: 1.0
+  
+  # No Advanced Losses
+  no_focal_loss: false        # Use focal loss for classification
+  no_uncertainty_loss: true   # No uncertainty losses
+  no_contrastive_loss: true   # No contrastive learning
+  no_curriculum_loss: true    # No curriculum weighting
+  
+# Hardware Configuration
+hardware:
+  device: "cuda"
+  mixed_precision: true       # Keep for T4 efficiency
+  cudnn_benchmark: true
+  gradient_checkpointing: false  # Keep simple
+  
+# Session Management (T4)
+session_management:
+  auto_save_frequency: 5      # Save every 5 epochs
+  max_checkpoints: 3
+  drive_backup: true
+  
+# Monitoring
+monitoring:
+  track_basic_metrics: true
+  no_uncertainty_tracking: true
+  no_multitask_tracking: true
+  
+# Comparison Settings
+comparison:
+  baseline_model: true
+  comparison_mode: true
+  fair_comparison: true
+  same_conditions: true
